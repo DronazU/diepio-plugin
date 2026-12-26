@@ -1,0 +1,8 @@
+{
+  "name": "diepio-plugin",
+  "author": "DronazU",
+  "main": "diepio.Main",
+  "description": "Diep.io in Mindustry",
+  "version": "1.0",
+  "minGameVersion": 160
+}

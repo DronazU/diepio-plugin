@@ -1,0 +1,53 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+plugins {
+    id 'java-library'
+}
+
+group 'diep-io-plugin'
+version '1.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://jitpack.io' } //
+}
+
+dependencies {
+    compileOnly "com.github.Anuken.Mindustry:core:v160.9"
+    compileOnly "com.github.Anuken.Arc:arc-core:v160.9"
+
+    testImplementation platform('org.junit:junit-bom:6.1.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.assertj:assertj-core:3.27.7'
+    testImplementation "com.github.Anuken.Mindustry:core:v160.9"
+    testImplementation "com.github.Anuken.Arc:arc-core:v160.9"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+jar {
+    archiveFileName = "diepio-plugin.jar"
+    doLast {
+        def serverModsDir = file("C:\\Games\\Mindustry\\servers\\diepio\\config\\mods")
+        serverModsDir.mkdirs()
+        def serverJar = new File(serverModsDir, "diepio-plugin.jar")
+        def sourceJar = archiveFile.get().asFile
+        if (sourceJar.exists()) {
+            Files.copy(sourceJar.toPath(), serverJar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+}
