@@ -1,8 +1,9 @@
 package diepio;
 
-import diepio.EvoTree.Layout;
-import diepio.EvoTree.LinkCell;
-import diepio.EvoTree.Node;
+import diepio.evolution.EvoLayout;
+import diepio.evolution.EvoTree;
+import diepio.evolution.EvoTree.LinkCell;
+import diepio.evolution.EvoTree.Node;
 import mindustry.Vars;
 import mindustry.core.ContentLoader;
 import mindustry.type.UnitType;
@@ -51,7 +52,7 @@ class EvoTreeTest {
                 .put(dagger, mace)
                 .put(mace, fortress);
 
-        Layout layout = EvoTree.evoTree.layout();
+        EvoLayout layout = EvoTree.evoTree.layout();
 
         assertEquals(4, layout.nodes.size());
         assertEquals(3, layout.maxDepth);
@@ -96,14 +97,13 @@ class EvoTreeTest {
                 .put(beta, anthicus, cleroi)
                 .put(pulsar, quasar, obviate);
 
-        Layout layout = EvoTree.evoTree.layout();
+        EvoLayout layout = EvoTree.evoTree.layout();
 
         assertEquals(3, layout.maxDepth);
         assertEquals(8, layout.rows);
 
         checkNoOverlaps(layout);
 
-        // Every edge must contribute some connector geometry.
         for (EvoTree.Edge edge : layout.edges) {
             boolean found = false;
             for (int depth = edge.from.depth; depth < edge.to.depth && !found; depth++) {
@@ -137,7 +137,7 @@ class EvoTreeTest {
                 .put(nova, mace)
                 .put(mace, fortress);
 
-        Layout layout = EvoTree.evoTree.layout();
+        EvoLayout layout = EvoTree.evoTree.layout();
         Node maceNode = layout.byUnit.get(mace);
 
         assertNotNull(maceNode);
@@ -151,12 +151,12 @@ class EvoTreeTest {
         UnitType alpha = unit("alpha"), dagger = unit("dagger"), mace = unit("mace");
         EvoTree.evoTree.put(alpha, dagger);
         EvoTree.evoTree.put(dagger, mace);
-        EvoTree.evoTree.put(mace, alpha); // cycle
-        EvoTree.evoTree.put(alpha, alpha); // self
-        EvoTree.evoTree.put(alpha, dagger); // duplicate
+        EvoTree.evoTree.put(mace, alpha);
+        EvoTree.evoTree.put(alpha, alpha);
+        EvoTree.evoTree.put(alpha, dagger);
         EvoTree.evoTree.put(alpha, (UnitType) null);
 
-        Layout layout = EvoTree.evoTree.layout();
+        EvoLayout layout = EvoTree.evoTree.layout();
         assertEquals(3, layout.nodes.size());
         assertEquals(2, layout.edges.size());
         assertEquals(1, layout.byUnit.get(alpha).children.size());
@@ -166,18 +166,18 @@ class EvoTreeTest {
     void layoutRebuildsAfterLaterPut() {
         UnitType alpha = unit("alpha"), dagger = unit("dagger"), mace = unit("mace");
         EvoTree.evoTree.put(alpha, dagger);
-        Layout before = EvoTree.evoTree.layout();
+        EvoLayout before = EvoTree.evoTree.layout();
         assertEquals(1, before.maxDepth);
 
         EvoTree.evoTree.put(dagger, mace);
-        Layout after = EvoTree.evoTree.layout();
+        EvoLayout after = EvoTree.evoTree.layout();
 
         assertNotSame(before, after);
         assertEquals(2, after.maxDepth);
         assertEquals(2, after.byUnit.get(mace).depth);
     }
 
-    private static void checkNoOverlaps(Layout layout) {
+    private static void checkNoOverlaps(EvoLayout layout) {
         Map<Integer, List<Node>> byDepth = new HashMap<>();
         for (Node node : layout.nodes) {
             byDepth.computeIfAbsent(node.depth, k -> new ArrayList<>()).add(node);

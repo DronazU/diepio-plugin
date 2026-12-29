@@ -1,14 +1,15 @@
-package diepio;
+package diepio.entity;
 
 import arc.graphics.Color;
 import arc.math.Mathf;
+import diepio.System;
+import diepio.ability.AbilityManager;
+import diepio.content.DpContent;
 import mindustry.Vars;
 import mindustry.content.Blocks;
 import mindustry.content.Fx;
 import mindustry.game.EventType;
 import mindustry.game.Team;
-import mindustry.gen.Building;
-import mindustry.gen.Call;
 import mindustry.gen.Player;
 import mindustry.gen.Unit;
 import mindustry.world.Block;
@@ -48,7 +49,6 @@ public class Shape {
         this.tile = tile;
     }
 
-
     public static void spawnShape(int x, int y, boolean isAlpha) {
         Tile tile = Vars.world.tile(x, y);
         if (tile == null) return;
@@ -75,30 +75,37 @@ public class Shape {
         Shape shape = System.activeShapes.find(s -> s.tile == event.build.tile);
         if (shape == null) return;
 
-        shape.health -= tank.damage();
+        damage(shape, tank.damage(), player);
+    }
 
-        if (shape.health > 0) return;
+    public static void damage(Shape shape, float amount, Player player) {
+        if (shape == null || amount <= 0f) return;
 
-        onShapeDestroy(player, shape);
+        shape.health -= Math.max(1, Math.round(amount));
+        if (shape.health <= 0) onShapeDestroy(player, shape);
     }
 
     private static void onShapeDestroy(Player player, Shape shape) {
-        Tank tank = System.tanks.get(player.uuid());
-        if (tank == null) return;
-
-        tank.score += shape.score;
-        tank.updateLevel(player);
+        Tank tank = player == null ? null : System.tanks.get(player.uuid());
+        if (tank != null && player != null) {
+            tank.addScore(shape.score);
+            tank.updateLevel(player);
+        }
         System.activeShapes.remove(shape);
-        shape.tile.setNet(Blocks.air);
+        if (shape.tile != null) {
+            float x = shape.tile.worldx();
+            float y = shape.tile.worldy();
+            shape.tile.setNet(Blocks.air);
 
-        Color color = switch (shape.type) {
-            case square -> Color.yellow;
-            case triangle -> Color.red;
-            case pentagon -> Color.blue;
-            case alphaPentagon -> Color.blue;
-            default -> Color.white;
-        };
+            Color color = switch (shape.type) {
+                case square -> Color.yellow;
+                case triangle -> Color.red;
+                case pentagon -> Color.blue;
+                case alphaPentagon -> Color.blue;
+                default -> Color.white;
+            };
 
-        Call.effect(player.con(), Fx.smokePuff, shape.tile.worldx(), shape.tile.worldy(), 0f, color);
+            AbilityManager.broadcastEffect(Fx.smokePuff, x, y, 0f, color);
+        }
     }
 }

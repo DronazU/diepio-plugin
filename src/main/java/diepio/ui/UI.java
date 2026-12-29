@@ -1,31 +1,26 @@
 package diepio.ui;
 
 import arc.util.Align;
-import diepio.Shape;
 import diepio.System;
-import diepio.Tank;
+import diepio.entity.Shape;
+import diepio.entity.Tank;
 import mindustry.game.EventType;
 import mindustry.gen.Call;
 import mindustry.gen.Groups;
 import mindustry.gen.Player;
 import mindustry.gen.Unit;
 
-import static diepio.System.tanks;
-
 public class UI {
 
     public static void update() {
-        for (Player player : Groups.player) {
-            if (player == null || !player.isAdded()) continue;
-            showHud();
-        }
+        showHud();
     }
 
     public static void showHud() {
         for (Player player : Groups.player) {
             if (player == null || !player.isAdded()) continue;
 
-            Tank tank = tanks.get(player.uuid());
+            Tank tank = System.tanks.get(player.uuid());
             if (tank == null) continue;
 
             StringBuilder hud = new StringBuilder();
@@ -34,7 +29,7 @@ public class UI {
                     .append("\n").append(player.coloredName())
                     .append("\n")
                     .append("\n").append("[lightgray]====================")
-                    .append("\n").append("[white]Health: [white]").append((int)tank.health).append("/").append((int)tank.maxHealth())
+                    .append("\n").append("[white]Health: [white]").append((int) tank.health).append("/").append((int) tank.maxHealth())
                     .append("\n").append("[white]Level: [white]").append(tank.level)
                     .append("\n").append("[white]Score: [white]").append(tank.score)
                     .append("\n").append("[white]Stat Points: ").append(tank.statPoints == 0 ? "[scarlet]" : "[white]").append(tank.statPoints)
@@ -44,7 +39,8 @@ public class UI {
                     .append("\n").append("[#996cec]Body Damage: [white]").append(tank.bonus.bodyDamage)
                     .append("\n").append("[#f06b6c]Bullet Damage: [white]").append(tank.bonus.bulletDamage)
                     .append("\n").append("[#99f069]Reload: [white]").append(tank.bonus.reload)
-                    .append("\n").append("[#6bf0eb]Movement Speed: [white]").append(tank.bonus.movementSpeed);
+                    .append("\n").append("[#6bf0eb]Movement Speed: [white]").append(tank.bonus.movementSpeed)
+                    .append("\n").append("[#ffb066]Ability: [white]").append(tank.bonus.ability);
             Call.infoPopup(player.con(), hud.toString(), "diepio-hud", 1f, Align.topLeft, 250, 0, 0, 0);
         }
     }

@@ -1,8 +1,9 @@
 package diepio;
 
 import arc.util.io.Writes;
-import diepio.EvoTree.Layout;
-import diepio.ui.EvolutionMenuUI;
+import diepio.evolution.EvoLayout;
+import diepio.evolution.EvoTree;
+import diepio.ui.evolution.EvolutionMenuUI;
 import mindustry.Vars;
 import mindustry.core.ContentLoader;
 import mindustry.type.UnitType;
@@ -17,7 +18,7 @@ import java.lang.reflect.Method;
 class UiSizeTest {
 
     private static int n;
-    static UnitType u(String name) { return new UnitType(name + (n++)); }
+    static UnitType u(String name) { return new UnitType(name + "ui" + (n++)); }
 
     @Test
     void measure() throws Exception {
@@ -45,8 +46,8 @@ class UiSizeTest {
         EvoTree.evoTree.put(t2[7], t3[11]);
         EvoTree.evoTree.put(t2[10], t3[12]);
 
-        Layout layout = EvoTree.evoTree.layout();
-        Class<?> viewClass = Class.forName("diepio.ui.EvolutionMenuUI$View");
+        EvoLayout layout = EvoTree.evoTree.layout();
+        Class<?> viewClass = Class.forName("diepio.ui.evolution.EvolutionMenuUI$View");
         var vc = viewClass.getDeclaredConstructor();
         vc.setAccessible(true);
         Object v = vc.newInstance();

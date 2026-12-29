@@ -2,8 +2,9 @@ package diepio;
 
 import arc.util.io.ByteBufferOutput;
 import arc.util.io.Writes;
-import diepio.EvoTree.Layout;
-import diepio.EvoTree.Node;
+import diepio.evolution.EvoLayout;
+import diepio.evolution.EvoTree;
+import diepio.evolution.EvoTree.Node;
 import mindustry.Vars;
 import mindustry.core.ContentLoader;
 import mindustry.type.UnitType;
@@ -55,10 +56,10 @@ class PacketSizeTest {
         tree.put(minke, bryde);
         tree.put(oxynoe, cyerce);
 
-        Layout layout = tree.layout();
+        EvoLayout layout = tree.layout();
         Node current = layout.byUnit.get(alpha);
 
-        Class<?> viewClass = Class.forName("diepio.ui.EvolutionMenuUI$View");
+        Class<?> viewClass = Class.forName("diepio.ui.evolution.EvolutionMenuUI$View");
         var ctor = viewClass.getDeclaredConstructor();
         ctor.setAccessible(true);
         Object view = ctor.newInstance();
@@ -72,7 +73,7 @@ class PacketSizeTest {
         Field levelField = viewClass.getDeclaredField("level");
         levelField.setAccessible(true);
         levelField.set(view, 15);
-        Class<?> menuClass = Class.forName("diepio.ui.EvolutionMenuUI");
+        Class<?> menuClass = Class.forName("diepio.ui.evolution.EvolutionMenuUI");
         Method build = menuClass.getDeclaredMethod("build", viewClass);
         build.setAccessible(true);
         NodeBuilder<?> root = (NodeBuilder<?>) build.invoke(null, view);
